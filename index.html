@@ -8,15 +8,15 @@ button{cursor:pointer;font:inherit;font-size:14px;color:inherit;border:0;backgro
 button:hover{background:#ecf0f3}button[aria-pressed=true]{background:#21292f;color:#fff}button:focus-visible{outline:3px solid #ea5a18}
 model-viewer{height:100%;width:100%;--poster-color:transparent;--progress-bar-color:#ea5a18;--progress-bar-height:2px;touch-action:none}
 footer{flex-direction:column;padding-top:0;padding-bottom:max(20px,env(safe-area-inset-bottom))}#tip{font-size:14px;color:#566570}a{color:inherit}
-@media(max-width:630px){header{flex-direction:column;padding:15px 0 0}h1{font-size:17px}button{padding:9px 13px}footer{gap:7px}nav button{padding:10px clamp(4px,1.6vw,11px);font-size:13px}}
+@media(max-width:760px){header{flex-direction:column;padding:15px 0 0}h1{font-size:17px}button{padding:9px 13px}footer{gap:7px}nav button{padding:10px clamp(4px,1.6vw,11px);font-size:13px}}
 @media(max-height:520px){header{position:absolute;top:0;left:0;width:100%;z-index:2;padding:8px 12px}body{display:block}footer{position:absolute;inset:auto 0 0;padding:5px;pointer-events:none}nav{pointer-events:auto}#tip,h1{display:none}button{padding:6px 11px}}
-</style><script type="module" src="viewer.js"></script></head>
-<body><header><h1>安墨客巡检机器人</h1><div id="tabs"><button aria-pressed="true">侧面中文</button><button aria-pressed="false">正面中文</button><button aria-pressed="false">SECURITY</button></div></header>
+@media(max-width:440px){#tabs button{font-size:13px;padding:9px clamp(5px,2.2vw,10px)}}@media(max-width:345px){#tabs button{padding-inline:4px;font-size:12px}}</style><script type="module" src="viewer.js"></script></head>
+<body><header><h1>安墨客巡检机器人</h1><div id="tabs"><button aria-pressed="true">侧面中文</button><button aria-pressed="false">正面中文</button><button aria-pressed="false">SECURITY</button><button aria-pressed="false">上下组合</button></div></header>
 <model-viewer alt="安墨客双目巡检机器人" camera-controls touch-action="none" shadow-intensity="1.1" exposure=".94" camera-orbit="-44deg 68deg 98%" camera-target="0m .34m 0m" field-of-view="30deg" min-field-of-view="9deg" max-camera-orbit="auto 165deg 250%" interaction-prompt="none" rotation-per-second="22deg" auto-rotate-delay="0"></model-viewer>
 <footer><div id="tip" role="status">正在加载三维模型…</div><nav><button>正面</button><button>左侧</button><button>右侧</button><button>背面</button><button>近看</button><button id="spin" aria-pressed="false">自动旋转</button><button>复位</button></nav></footer>
 <script>
 const v=document.querySelector('model-viewer'),tip=document.querySelector('#tip'),spin=document.querySelector('#spin'),tabs=[...document.querySelectorAll('#tabs button')]
-const variants=['Rover','Previous','Security']
+const variants=['Rover','Previous','Security','Stacked']
 const query=new URL(location.href)
 let current=variants.findIndex(n=>n.toLowerCase()===query.searchParams.get('v'))
 if(current<0)current=0
@@ -24,13 +24,14 @@ function showVariant(i){
  current=i
  tabs.forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)))
  v.setAttribute('src',variants[i]+'.glb')
- v.setAttribute('alt',['安墨客巡检机器人，两侧中文','安墨客巡检机器人，正面中文','安墨客巡检机器人，两侧 SECURITY'][i])
+ v.setAttribute('alt',['安墨客巡检机器人，两侧中文','安墨客巡检机器人，正面中文','安墨客巡检机器人，两侧 SECURITY','安墨客在上，Artink 在下，两侧 SECURITY'][i])
 }
 if(current===2)v.setAttribute('camera-orbit','-77deg 76deg 94%')
+if(current===3)v.setAttribute('camera-orbit','-25deg 58deg 93%')
 function stop(){v.autoRotate=false;spin.setAttribute('aria-pressed','false')}
 function hint(){tip.textContent='拖动旋转 · 滚轮或双指缩放'}
 v.addEventListener('load',hint)
-v.addEventListener('error',()=>{tip.innerHTML='<a href="'+['Studio','Previous','Security'][current]+'.png">查看静态渲染图</a>'})
+v.addEventListener('error',()=>{tip.innerHTML='<a href="'+['Studio','Previous','Security','Stacked'][current]+'.png">查看静态渲染图</a>'})
 showVariant(current)
 tabs.forEach((btn,i)=>btn.onclick=()=>{
  if(i===current)return
